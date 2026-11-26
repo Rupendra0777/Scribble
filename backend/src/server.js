@@ -5,7 +5,7 @@
 // for now we used npm run dev runs nodemon but for deploying we used     "start": "node server.js"
 // we have commmon of api/notes to to make easy we used the noteRoutes.js
 
-// mongodb+srv://<db_username>:jJLlspFEiqSZelYV@cluster0.s4lro0l.mongodb.net/?appName=Cluster0
+// mongodb+srv://<db_username>:<>@cluster0.s4lro0l.mongodb.net/?appName=Cluster0
 
 import cors from "cors"; // cors for browser security purpose
 import dotenv from "dotenv";
