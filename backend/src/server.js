@@ -46,13 +46,6 @@ app.use(rateLimiter);
 
 app.use("/api/notes", noteRoutes);
 
-if (process.env.NODE_ENV === "production" || !process.env.NODE_ENV) {
-  app.use(express.static(path.join(__dirname, "../../fronted/dist")));
-  app.get("*", (req, res) => {
-    res.sendFile(path.join(__dirname, "../../fronted", "dist", "index.html"));
-  });
-}
-
 connectDB().then(() => {
   app.listen(PORT, () => {
     console.log("server started on PORT:", PORT);

@@ -4,7 +4,7 @@ A simple Notes REST API built with Node.js, Express, and MongoDB (Mongoose).
 
 ## What this project does so far
 
-A backend-only application that lets you **create, read, update, and delete notes** stored in MongoDB. There is no frontend yet — you interact with it through API endpoints (e.g. Postman, curl, or a browser).
+A backend-only application that lets you CURD method **create, read, update, and delete notes** stored in MongoDB. There is simple frontend yet — you interact with it through API endpoints (e.g. Postman, curl, or a browser).
 
 ## Tech stack
 
