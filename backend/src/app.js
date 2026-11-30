@@ -24,8 +24,8 @@ app.use(
 app.use(express.json());
 app.use(rateLimiter);
 
-// Ensure database is connected before handling API requests
-app.use(async (req, res, next) => {
+// Ensure database is connected before handling notes API requests
+app.use("/api/notes", async (req, res, next) => {
     try {
         await connectDB();
         next();
