@@ -1,0 +1,43 @@
+
+import cors from "cors";
+import express from "express";
+
+import noteRoutes from "./routes/notesRoutes.js";
+import { connectDB } from "./config/db.js";
+import rateLimiter from "./middleware/rateLimiter.js";
+
+const app = express();
+
+app.set("trust proxy", 1);
+
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL,
+].filter(Boolean);
+
+app.use(
+    cors({
+        origin: allowedOrigins,
+    })
+);
+
+app.use(express.json());
+app.use(rateLimiter);
+
+// Ensure database is connected before handling API requests
+app.use(async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.use("/api/notes", noteRoutes);
+
+app.get("/", (req, res) => {
+    res.json({ message: "Scribble API is running" });
+});
+
+export default app;
