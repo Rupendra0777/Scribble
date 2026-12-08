@@ -3,8 +3,10 @@ import cors from "cors";
 import express from "express";
 
 import noteRoutes from "./routes/notesRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
 import { connectDB } from "./config/db.js";
 import rateLimiter from "./middleware/rateLimiter.js";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -18,11 +20,24 @@ const allowedOrigins = [
 app.use(
     cors({
         origin: allowedOrigins,
+        credentials: true,
     })
 );
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(rateLimiter);
+
+app.use("/api/auth", async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        next(error);
+    }
+});
+
+app.use("/api/auth", authRoutes);
 
 // Ensure database is connected before handling notes API requests
 app.use("/api/notes", async (req, res, next) => {
