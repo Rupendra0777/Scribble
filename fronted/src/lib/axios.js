@@ -12,9 +12,13 @@
 
 import axios from "axios";
 
+const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+
 const BASE_URL = import.meta.env.DEV
   ? "http://localhost:5001/api"
-  : `${import.meta.env.VITE_API_URL}/api`;
+  : apiUrl
+    ? `${apiUrl}/api`
+    : "/api";
 
 const api = axios.create({
   baseURL: BASE_URL,
