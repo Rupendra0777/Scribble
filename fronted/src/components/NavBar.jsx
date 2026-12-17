@@ -1,17 +1,24 @@
 import { Link } from "react-router";
-import { LogInIcon, LogOutIcon, PlusIcon, UserPlusIcon } from "lucide-react";
-import toast from "react-hot-toast";
+import { LogInIcon, LogOutIcon, PlusIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import api from "../lib/axios";
-import { useAuth } from "../lib/AuthContext";
+import toast from "react-hot-toast";
 
 const NavBar = () => {
-  const { user, setUser, loading } = useAuth();
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    api
+      .get("/auth/admin/me")
+      .then(() => setIsAdmin(true))
+      .catch(() => setIsAdmin(false));
+  }, []);
 
   const handleLogout = async () => {
     try {
-      await api.post("/auth/logout");
-      setUser(null);
-      toast.success("Signed out");
+      await api.post("/auth/admin/logout");
+      setIsAdmin(false);
+      toast.success("Admin signed out");
     } catch {
       toast.error("Could not sign out");
     }
@@ -25,29 +32,19 @@ const NavBar = () => {
             Scribbly
           </h1>
           <div className="flex items-center gap-4">
-            {!loading && !user && (
-              <>
-                <Link to="/login" className="btn btn-ghost">
-                  <LogInIcon className="size-5" />
-                  <span>Sign in</span>
-                </Link>
-                <Link to="/signup" className="btn btn-outline btn-primary">
-                  <UserPlusIcon className="size-5" />
-                  <span>Sign up</span>
-                </Link>
-              </>
+            {isAdmin ? (
+              <button onClick={handleLogout} className="btn btn-ghost">
+                <LogOutIcon className="size-5" />
+                <span>Admin logout</span>
+              </button>
+            ) : (
+              <Link to="/admin/login" className="btn btn-ghost">
+                <LogInIcon className="size-5" />
+                <span>Admin</span>
+              </Link>
             )}
-            {!loading && user && (
-              <>
-                <span className="hidden text-sm sm:inline">{user.email}</span>
-                <button onClick={handleLogout} className="btn btn-ghost">
-                  <LogOutIcon className="size-5" />
-                  <span>Sign out</span>
-                </button>
-              </>
-            )}
-            <Link to={"/create"} className="btn btn-primary">
-              <PlusIcon className="size-5"></PlusIcon>
+            <Link to="/create" className="btn btn-primary">
+              <PlusIcon className="size-5" />
               <span>New Note</span>
             </Link>
           </div>

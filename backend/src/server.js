@@ -71,6 +71,15 @@ const PORT = process.env.PORT || 5001;
 
 const startServer = async () => {
   try {
+    const adminUsername = process.env.ADMIN_USERNAME?.trim();
+    const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH?.trim();
+    const jwtSecret = process.env.JWT_SECRET?.trim();
+    if (!adminUsername || !adminPasswordHash || !jwtSecret || jwtSecret.length < 32) {
+      throw new Error(
+        "Missing secure admin configuration: ADMIN_USERNAME, ADMIN_PASSWORD_HASH, and JWT_SECRET"
+      );
+    }
+
     await connectDB();
 
     app.listen(PORT, () => {

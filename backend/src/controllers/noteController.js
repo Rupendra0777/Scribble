@@ -34,19 +34,39 @@ export async function createNote(req, res) {
   }
 }
 
+export async function incrementStar(req, res) {
+  try {
+    const note = await Note.findByIdAndUpdate(
+      req.params.id,
+      {
+        $set: { isStarred: true },
+        $inc: { starCount: 1 },
+      },
+      { new: true }
+    );
+    if (!note)
+      return res.status(404).json({ message: "Note not found" });
+    res.status(200).json(note);
+  } catch (error) {
+    console.error("Error in incrementStar Controller", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
+
 export async function updateNote(req, res) {
   try {
     const { title, content } = req.body;
+    if (!title?.trim() || !content?.trim()) {
+      return res.status(400).json({ message: "Title and content are required" });
+    }
     const updatedNote = await Note.findByIdAndUpdate(
       req.params.id,
-      { title, content },
-      {
-        new: true,
-      }
+      { title: title.trim(), content: content.trim() },
+      { new: true, runValidators: true }
     );
     if (!updatedNote)
       return res.status(404).json({ message: "Note not found" });
-    res.status(200).json({ updatedNote });
+    res.status(200).json(updatedNote);
   } catch (error) {
     console.error("Error in updateNote Controller", error);
     res.status(500).json({ message: "Internal server error" });
@@ -58,7 +78,7 @@ export async function deleteNote(req, res) {
     const deletedNote = await Note.findByIdAndDelete(req.params.id);
     if (!deletedNote)
       return res.status(404).json({ message: "Note not found" });
-    res.status(200).json({ message: "Note deleted successfuly" });
+    res.status(200).json({ message: "Note deleted successfully" });
   } catch (error) {
     console.error("Error in deleteNote Controller", error);
     res.status(500).json({ message: "Internal server error" });

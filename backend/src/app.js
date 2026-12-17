@@ -28,15 +28,6 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(rateLimiter);
 
-app.use("/api/auth", async (req, res, next) => {
-    try {
-        await connectDB();
-        next();
-    } catch (error) {
-        next(error);
-    }
-});
-
 app.use("/api/auth", authRoutes);
 
 // Ensure database is connected before handling notes API requests

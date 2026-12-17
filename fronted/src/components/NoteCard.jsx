@@ -1,22 +1,43 @@
-import { PenSquareIcon, Trash2Icon } from "lucide-react";
+import { StarIcon, Trash2Icon, PenSquareIcon } from "lucide-react";
 import { Link } from "react-router";
 import { formatDate } from "../lib/utils";
 import api from "../lib/axios";
 import toast from "react-hot-toast";
+import { useEffect, useState } from "react";
 
 const NoteCard = ({ note, setNotes }) => {
-  const handleDelete = async (e, id) => {
-    e.preventDefault(); // get rid of the navigation behaviour
-    //when we click on the delete button, it will not navigate to the note details page because we are preventing the default behaviour of the link.
+  const [isAdmin, setIsAdmin] = useState(false);
 
-    if (!window.confirm("Are you sure you want to delete this note?")) return;
+  useEffect(() => {
+    api
+      .get("/auth/admin/me")
+      .then(() => setIsAdmin(true))
+      .catch(() => setIsAdmin(false));
+  }, []);
 
+  const handleStar = async (e) => {
+    e.preventDefault();
     try {
-      await api.delete(`/notes/${id}`);
-      setNotes((prev) => prev.filter((note) => note._id !== id)); // get rid of the deleted one
-      toast.success("Note deleted successfully");
+      const res = await api.patch(`/notes/${note._id}/star`);
+      setNotes((prev) =>
+        prev.map((item) => (item._id === note._id ? res.data : item))
+      );
+      toast.success(`Star count: ${res.data.starCount}`);
     } catch (error) {
-      console.log("Error in handleDelete", error);
+      console.log("Error updating star", error);
+      toast.error("Failed to update star");
+    }
+  };
+
+  const handleDelete = async (e) => {
+    e.preventDefault();
+    if (!window.confirm("Are you sure you want to delete this note?")) return;
+    try {
+      await api.delete(`/notes/${note._id}`);
+      setNotes((prev) => prev.filter((item) => item._id !== note._id));
+      toast.success("Note deleted");
+    } catch (error) {
+      console.log("Error deleting note", error);
       toast.error("Failed to delete note");
     }
   };
@@ -34,15 +55,38 @@ const NoteCard = ({ note, setNotes }) => {
           <span className="text-sm text-base-content/60">
             {formatDate(new Date(note.createdAt))}
           </span>
-          <div className="flex items-center gap-1">
-            <PenSquareIcon className="size-4" />
-            <button
-              className="btn btn-ghost btn-xs text-error"
-              onClick={(e) => handleDelete(e, note._id)}
-            >
-              <Trash2Icon className="size-4" />
-            </button>
-          </div>
+          <button
+            className={`btn btn-ghost btn-xs ${
+              note.isStarred ? "text-warning" : "text-base-content/50"
+            }`}
+            onClick={handleStar}
+            aria-label="Star note"
+          >
+            <StarIcon
+              className="size-5"
+              fill={note.isStarred ? "currentColor" : "none"}
+            />
+            <span>{note.starCount ?? 0}</span>
+          </button>
+            {isAdmin && (
+              <div className="flex items-center gap-1">
+                <Link
+                  to={`/note/${note._id}?edit=true`}
+                  className="btn btn-ghost btn-xs"
+                  onClick={(e) => e.stopPropagation()}
+                  aria-label="Edit note"
+                >
+                  <PenSquareIcon className="size-4" />
+                </Link>
+                <button
+                  className="btn btn-ghost btn-xs text-error"
+                  onClick={handleDelete}
+                  aria-label="Delete note"
+                >
+                  <Trash2Icon className="size-4" />
+                </button>
+              </div>
+            )}
         </div>
       </div>
     </Link>

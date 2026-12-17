@@ -12,6 +12,15 @@ import mongoose  from "mongoose";
         type: String,
         required: true,
     },
+    isStarred:{
+        type: Boolean,
+        default: false,
+    },
+    starCount:{
+        type: Number,
+        default: 0,
+        min: 0,
+    },
  }, 
   {timestamps: true} // createAt , updateAt
 );
